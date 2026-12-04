@@ -1,0 +1,20 @@
+# Render Blueprint: one free Docker web service in Frankfurt (closest Render region to the UK).
+services:
+  - type: web
+    name: upward-forge-intake
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # deploy only after the GitHub Actions checks pass
+    envVars:
+      - key: INTAKE_API_KEY
+        generateValue: true # copy it from the Render dashboard into the custom connector connection
+      - key: OPENAI_API_KEY
+        sync: false # entered in the dashboard, never committed
+      - key: OPENAI_MODEL
+        value: gpt-6-luna
+      - key: OPENAI_REASONING_EFFORT
+        value: low
+      - key: BOOKING_LINK
+        sync: false # optional, e.g. a Microsoft Bookings or Calendly link

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -e ".[dev]" playwright
+          python -m playwright install --with-deps chromium
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Generated files are up to date
+        run: |
+          python scripts/build_connector.py --host "$(python -c "import json;print(json.load(open('power-platform/connector/apiDefinition.swagger.json'))['host'])")"
+          python scripts/build_powerapps_yaml.py
+          git diff --exit-code
+      - name: Tests (API, connector, Power Apps YAML, desktop flow scripts)
+        run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t upward-forge-intake .
+      - name: Smoke test
+        run: |
+          docker run -d --name intake -p 8000:8000 -e INTAKE_API_KEY=ci-key upward-forge-intake
+          for i in $(seq 1 20); do curl -fsS localhost:8000/health && break; sleep 1; done
+          curl -fsS -X POST localhost:8000/v1/triage \
+            -H "X-API-Key: ci-key" -H "Content-Type: application/json" \
+            -d '{"name":"CI Test","email":"ci@example.com","message":"Can you automate our invoice admin?"}' \
+            | python -c "import json,sys; d=json.load(sys.stdin); assert d['category']=='AI automation', d; print('ok', d['engine'])"
