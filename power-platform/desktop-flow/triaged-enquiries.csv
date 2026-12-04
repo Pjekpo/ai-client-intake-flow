@@ -1,0 +1,7 @@
+EnquiryId,Name,Email,Company,Category,Urgency,Summary
+101,Sarah Jones,sarah.jones@example.com,Jones Dental,AI automation,Medium,Wants booking emails copied into the practice spreadsheet automatically.
+102,Tom Reid,tom@reidplumbing.example,Reid Plumbing,AI chatbot or agent,High,"Needs a website chatbot to answer out-of-hours calls, ideally before the January rush."
+103,Amira Khan,amira@khanaccounts.example,Khan Accounts,AI workshop or training,Low,Wants an AI workshop for eight staff next quarter.
+104,Link Builder,seo@links.example,,Spam,Low,Unsolicited SEO and backlink offer.
+105,Sarah Jones,sarah.jones@example.com,Jones Dental,AI automation,Medium,Follow-up from the same person (should be rejected as a duplicate).
+106,Leo Martins,leo@martinsfit.example,Martins Fitness,Existing client support,High,Class booking automation has stopped sending confirmation emails.

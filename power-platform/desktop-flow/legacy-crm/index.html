@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legacy CRM - Lead Register (demo)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: Tahoma, Verdana, sans-serif; font-size: 13px; background: #d4d0c8; margin: 0; color: #000; }
+  .titlebar { background: linear-gradient(#0a246a, #3a6ea5); color: #fff; padding: 6px 10px; font-weight: bold; }
+  .titlebar span { float: right; font-weight: normal; }
+  .wrap { max-width: 860px; margin: 16px auto; background: #ece9d8; border: 2px outset #fff; padding: 14px 18px; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  p.note { margin: 0 0 12px; color: #444; }
+  fieldset { border: 1px solid #919b9c; padding: 10px 14px; margin-bottom: 12px; }
+  legend { font-weight: bold; }
+  table.form td { padding: 4px 6px; vertical-align: top; }
+  table.form td.label { width: 120px; text-align: right; }
+  input, select, textarea { font: inherit; border: 2px inset #fff; padding: 2px 4px; width: 320px; box-sizing: border-box; }
+  textarea { height: 64px; }
+  button { font: inherit; padding: 3px 16px; border: 2px outset #fff; background: #ece9d8; cursor: pointer; }
+  button:active { border-style: inset; }
+  #status { margin: 8px 0; padding: 6px 8px; min-height: 18px; border: 1px solid transparent; }
+  #status[data-state="OK"] { background: #e3f4e1; border-color: #4a8a3c; }
+  #status[data-state="ERROR"] { background: #fbe3e1; border-color: #b03a2e; }
+  #status[data-state="saving"] { background: #fff8d6; border-color: #b8a03a; }
+  table.grid { border-collapse: collapse; width: 100%; background: #fff; }
+  table.grid th, table.grid td { border: 1px solid #919b9c; padding: 3px 6px; text-align: left; }
+  table.grid th { background: #dcdad5; }
+  .footer { text-align: right; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="titlebar">Legacy CRM v4.2 - Lead Register <span>Logged in as: rpa.bot</span></div>
+<div class="wrap">
+  <h1>New lead</h1>
+  <p class="note">Demo system for the Upward Forge RPA flow. It has no API, so leads must be typed in through this screen. Data is kept in this browser only.</p>
+
+  <fieldset>
+    <legend>Lead details</legend>
+    <form id="leadForm" autocomplete="off">
+      <table class="form">
+        <tr><td class="label"><label for="fullName">Full name *</label></td><td><input id="fullName" name="fullName"></td></tr>
+        <tr><td class="label"><label for="email">Email *</label></td><td><input id="email" name="email"></td></tr>
+        <tr><td class="label"><label for="company">Company</label></td><td><input id="company" name="company"></td></tr>
+        <tr><td class="label"><label for="category">Category *</label></td><td>
+          <select id="category" name="category">
+            <option value="">-- choose --</option>
+            <option>AI automation</option>
+            <option>AI chatbot or agent</option>
+            <option>AI workshop or training</option>
+            <option>Existing client support</option>
+            <option>Partnership or supplier</option>
+            <option>Out of scope</option>
+          </select></td></tr>
+        <tr><td class="label"><label for="priority">Priority *</label></td><td>
+          <select id="priority" name="priority">
+            <option value="">-- choose --</option>
+            <option value="P1">P1 - same day</option>
+            <option value="P2">P2 - this week</option>
+            <option value="P3">P3 - when possible</option>
+          </select></td></tr>
+        <tr><td class="label"><label for="notes">Notes</label></td><td><textarea id="notes" name="notes"></textarea></td></tr>
+        <tr><td></td><td><button type="button" id="saveBtn">Save lead</button> <button type="reset" id="clearBtn">Clear</button></td></tr>
+      </table>
+    </form>
+    <div id="status" role="status" aria-live="polite" data-state="" data-detail=""></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Saved leads</legend>
+    <table class="grid" id="leadsTable">
+      <thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Category</th><th>Priority</th><th>Saved</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="footer"><button type="button" id="resetData">Delete all demo leads</button></div>
+  </fieldset>
+</div>
+
+<script>
+(function () {
+  const STORE = "legacyCrm.leads";
+  const SAVE_DELAY_MS = 800; // the old system is slow, so the bot has to wait for confirmation
+  const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+  const $ = (id) => document.getElementById(id);
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
+  }
+  function save(leads) {
+    try { localStorage.setItem(STORE, JSON.stringify(leads)); } catch (e) { /* storage blocked: keep in memory */ }
+    window.__leads = leads;
+  }
+  function setStatus(state, detail) {
+    const s = $("status");
+    s.dataset.state = state;
+    s.dataset.detail = detail;
+    s.textContent = state === "OK" ? "Saved. Reference " + detail
+      : state === "ERROR" ? "Error: " + detail
+      : state === "saving" ? "Saving, please wait..." : "";
+  }
+  function render() {
+    const tbody = document.querySelector("#leadsTable tbody");
+    tbody.replaceChildren();
+    for (const lead of load()) {
+      const tr = document.createElement("tr");
+      for (const key of ["ref", "name", "email", "category", "priority", "saved"]) {
+        const td = document.createElement("td");
+        td.textContent = lead[key];
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+  }
+  function newRef(leads) {
+    let ref;
+    do { ref = "LC-" + String(Math.floor(100000 + Math.random() * 900000)); }
+    while (leads.some((l) => l.ref === ref));
+    return ref;
+  }
+
+  $("saveBtn").addEventListener("click", function () {
+    const lead = {
+      name: $("fullName").value.trim(),
+      email: $("email").value.trim().toLowerCase(),
+      company: $("company").value.trim(),
+      category: $("category").value,
+      priority: $("priority").value,
+      notes: $("notes").value.trim(),
+    };
+    if (!lead.name) return setStatus("ERROR", "Full name is required.");
+    if (!EMAIL.test(lead.email)) return setStatus("ERROR", "Email address is not valid.");
+    if (!lead.category) return setStatus("ERROR", "Choose a category.");
+    if (!lead.priority) return setStatus("ERROR", "Choose a priority.");
+    if (load().some((l) => l.email === lead.email)) {
+      return setStatus("ERROR", "A lead with this email already exists.");
+    }
+    setStatus("saving", "");
+    $("saveBtn").disabled = true;
+    setTimeout(function () {
+      const leads = load();
+      lead.ref = newRef(leads);
+      lead.saved = new Date().toLocaleString("en-GB");
+      leads.push(lead);
+      save(leads);
+      render();
+      $("leadForm").reset();
+      $("saveBtn").disabled = false;
+      setStatus("OK", lead.ref);
+    }, SAVE_DELAY_MS);
+  });
+
+  $("clearBtn").addEventListener("click", function () { setStatus("", ""); });
+  $("resetData").addEventListener("click", function () { save([]); render(); setStatus("", ""); });
+  render();
+})();
+</script>
+</body>
+</html>
