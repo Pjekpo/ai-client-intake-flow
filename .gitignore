@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+power-platform/desktop-flow/triaged-enquiries.safe.csv
+power-platform/desktop-flow/rpa-results.csv
