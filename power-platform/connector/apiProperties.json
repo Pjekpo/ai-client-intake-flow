@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "connectionParameters": {
+      "api_key": {
+        "type": "securestring",
+        "uiDefinition": {
+          "displayName": "API key",
+          "description": "The INTAKE_API_KEY value set on the intake API.",
+          "tooltip": "The INTAKE_API_KEY value set on the intake API.",
+          "constraints": {
+            "tabIndex": 2,
+            "clearText": false,
+            "required": "true"
+          }
+        }
+      }
+    },
+    "iconBrandColor": "#1F3A5F",
+    "capabilities": [],
+    "publisher": "Upward Forge",
+    "stackOwner": "Upward Forge"
+  }
+}

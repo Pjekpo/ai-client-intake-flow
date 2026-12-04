@@ -1,0 +1,299 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Upward Forge Intake",
+    "description": "Classifies and summarises client enquiries and drafts a reply for approval.",
+    "version": "1.0",
+    "contact": {
+      "name": "Praise Ekpo"
+    }
+  },
+  "host": "upward-forge-intake.onrender.com",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/triage": {
+      "post": {
+        "operationId": "TriageEnquiry",
+        "summary": "Triage an enquiry",
+        "description": "Classify and summarise a client enquiry, score the lead and draft a reply.",
+        "x-ms-visibility": "important",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EnquiryIn"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Triage result",
+            "schema": {
+              "$ref": "#/definitions/TriageResult"
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key"
+          },
+          "413": {
+            "description": "Request body is too large"
+          },
+          "422": {
+            "description": "The enquiry failed validation"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "EnquiryIn": {
+      "type": "object",
+      "properties": {
+        "enquiry_id": {
+          "description": "ID of the item in the SharePoint list.",
+          "maxLength": 64,
+          "type": "string",
+          "x-ms-summary": "Enquiry ID",
+          "x-nullable": true,
+          "x-ms-visibility": "important"
+        },
+        "name": {
+          "description": "Full name of the person enquiring.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+          "x-ms-summary": "Name",
+          "x-ms-visibility": "important"
+        },
+        "email": {
+          "description": "Email address to reply to.",
+          "maxLength": 254,
+          "type": "string",
+          "x-ms-summary": "Email",
+          "x-ms-visibility": "important"
+        },
+        "company": {
+          "description": "Business name, if given.",
+          "maxLength": 160,
+          "type": "string",
+          "x-ms-summary": "Company",
+          "x-nullable": true,
+          "x-ms-visibility": "important"
+        },
+        "phone": {
+          "description": "Phone number, if given.",
+          "maxLength": 40,
+          "type": "string",
+          "x-ms-summary": "Phone",
+          "x-nullable": true
+        },
+        "service_interest": {
+          "description": "Service picked on the form.",
+          "maxLength": 100,
+          "type": "string",
+          "x-ms-summary": "Service interest",
+          "x-nullable": true,
+          "x-ms-visibility": "important"
+        },
+        "budget": {
+          "description": "Budget band picked on the form.",
+          "maxLength": 60,
+          "type": "string",
+          "x-ms-summary": "Budget",
+          "x-nullable": true,
+          "x-ms-visibility": "important"
+        },
+        "message": {
+          "description": "What the person wrote, in their own words.",
+          "maxLength": 5000,
+          "minLength": 1,
+          "type": "string",
+          "x-ms-summary": "Message",
+          "x-ms-visibility": "important"
+        },
+        "source": {
+          "description": "Where the enquiry came from, e.g. Power Apps form.",
+          "maxLength": 60,
+          "type": "string",
+          "x-ms-summary": "Source",
+          "x-nullable": true
+        }
+      },
+      "description": "A client enquiry as captured by the Power Apps form or the Copilot Studio agent.",
+      "required": [
+        "name",
+        "email",
+        "message"
+      ]
+    },
+    "TriageResult": {
+      "type": "object",
+      "properties": {
+        "enquiry_id": {
+          "description": "Echo of the input enquiry ID.",
+          "type": "string",
+          "x-ms-summary": "Enquiry ID",
+          "x-nullable": true,
+          "x-ms-visibility": "important"
+        },
+        "category": {
+          "description": "What the enquiry is about.",
+          "enum": [
+            "AI automation",
+            "AI chatbot or agent",
+            "AI workshop or training",
+            "Existing client support",
+            "Partnership or supplier",
+            "Out of scope",
+            "Spam"
+          ],
+          "type": "string",
+          "x-ms-summary": "Category"
+        },
+        "urgency": {
+          "description": "High, Medium or Low.",
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "type": "string",
+          "x-ms-summary": "Urgency"
+        },
+        "lead_score": {
+          "description": "0 to 100: how promising the lead is.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer",
+          "x-ms-summary": "Lead score"
+        },
+        "summary": {
+          "description": "Short neutral summary of the enquiry.",
+          "type": "string",
+          "x-ms-summary": "Summary"
+        },
+        "budget": {
+          "description": "Budget mentioned, or Not stated.",
+          "type": "string",
+          "x-ms-summary": "Budget stated",
+          "x-ms-visibility": "important"
+        },
+        "timeline": {
+          "description": "Timeline mentioned, or Not stated.",
+          "type": "string",
+          "x-ms-summary": "Timeline stated"
+        },
+        "suggested_next_step": {
+          "description": "What to do next.",
+          "type": "string",
+          "x-ms-summary": "Suggested next step"
+        },
+        "reply_subject": {
+          "description": "Subject for the drafted reply. Empty for spam.",
+          "type": "string",
+          "x-ms-summary": "Reply subject"
+        },
+        "reply_body_text": {
+          "description": "Drafted reply as plain text.",
+          "type": "string",
+          "x-ms-summary": "Reply body (text)"
+        },
+        "reply_body_html": {
+          "description": "Drafted reply as HTML, ready to email.",
+          "type": "string",
+          "x-ms-summary": "Reply body (HTML)"
+        },
+        "review_html": {
+          "description": "HTML summary and draft for the owner to approve.",
+          "type": "string",
+          "x-ms-summary": "Review email (HTML)"
+        },
+        "needs_human_review": {
+          "description": "True if a person should look closely.",
+          "type": "boolean",
+          "x-ms-summary": "Needs review"
+        },
+        "review_reasons": {
+          "description": "Why the enquiry needs review.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "x-ms-summary": "Review reasons"
+        },
+        "review_reasons_text": {
+          "description": "Review reasons joined by ; .",
+          "type": "string",
+          "x-ms-summary": "Review reasons (text)"
+        },
+        "engine": {
+          "description": "openai, or rules if AI was unused.",
+          "enum": [
+            "openai",
+            "rules"
+          ],
+          "type": "string",
+          "x-ms-summary": "Engine"
+        },
+        "model": {
+          "description": "Model used, if any.",
+          "type": "string",
+          "x-ms-summary": "Model",
+          "x-nullable": true
+        },
+        "processed_at": {
+          "description": "UTC time the enquiry was triaged.",
+          "format": "date-time",
+          "type": "string",
+          "x-ms-summary": "Processed at"
+        }
+      },
+      "description": "Triage output that Power Automate writes back to SharePoint and uses to email a drafted reply.",
+      "required": [
+        "category",
+        "urgency",
+        "lead_score",
+        "summary",
+        "budget",
+        "timeline",
+        "suggested_next_step",
+        "reply_subject",
+        "reply_body_text",
+        "reply_body_html",
+        "review_html",
+        "needs_human_review",
+        "review_reasons",
+        "review_reasons_text",
+        "engine",
+        "processed_at"
+      ]
+    }
+  },
+  "securityDefinitions": {
+    "api_key": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-API-Key"
+    }
+  },
+  "security": [
+    {
+      "api_key": []
+    }
+  ],
+  "tags": []
+}
