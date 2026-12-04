@@ -1,0 +1,1 @@
+`pa.schema.v3.yaml` is the Power Apps YAML schema (v3.0) from [microsoft/PowerApps-Tooling](https://github.com/microsoft/PowerApps-Tooling/blob/master/schemas/pa-yaml/v3.0/pa.schema.yaml), Copyright (c) Microsoft Corporation, MIT licence. It is used by `tests/test_power_platform.py` to validate the canvas app YAML.

@@ -1,0 +1,25 @@
+{
+  "listName": "Client Enquiries",
+  "description": "Every enquiry from the Power Apps form or the Copilot Studio agent, plus the AI triage written back by the flow.",
+  "columns": [
+    {"name": "Title", "type": "Single line of text", "required": true, "filledBy": "form", "notes": "Built-in column. Holds the person's full name. Leave its name as Title."},
+    {"name": "Email", "type": "Single line of text", "filledBy": "form", "notes": "Checked by the form and the API, so not required in SharePoint."},
+    {"name": "Company", "type": "Single line of text", "filledBy": "form"},
+    {"name": "Phone", "type": "Single line of text", "filledBy": "form"},
+    {"name": "ServiceInterest", "type": "Single line of text", "filledBy": "form"},
+    {"name": "Budget", "type": "Single line of text", "filledBy": "form"},
+    {"name": "Message", "type": "Multiple lines of text", "filledBy": "form", "notes": "Plain text. Checked by the form and the API."},
+    {"name": "Source", "type": "Single line of text", "filledBy": "form", "notes": "Power Apps form or Copilot Studio agent."},
+    {"name": "Status", "type": "Choice", "filledBy": "flow", "choices": ["New", "Triaged", "Replied", "Manual reply", "Spam", "Failed"], "default": "New"},
+    {"name": "Category", "type": "Single line of text", "filledBy": "flow"},
+    {"name": "Urgency", "type": "Single line of text", "filledBy": "flow"},
+    {"name": "LeadScore", "type": "Number", "filledBy": "flow", "notes": "0 decimal places, min 0, max 100."},
+    {"name": "Summary", "type": "Multiple lines of text", "filledBy": "flow", "notes": "Plain text."},
+    {"name": "SuggestedNextStep", "type": "Single line of text", "filledBy": "flow"},
+    {"name": "DraftSubject", "type": "Single line of text", "filledBy": "flow"},
+    {"name": "DraftReply", "type": "Multiple lines of text", "filledBy": "flow", "notes": "Plain text."},
+    {"name": "NeedsReview", "type": "Yes/No", "filledBy": "flow", "default": "No"},
+    {"name": "ReviewReasons", "type": "Multiple lines of text", "filledBy": "flow", "notes": "Plain text."},
+    {"name": "TriageEngine", "type": "Single line of text", "filledBy": "flow", "notes": "openai or rules."}
+  ]
+}
