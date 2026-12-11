@@ -15,6 +15,17 @@ File.WriteText File: SafeCsv TextToWrite: CsvText AppendNewLine: False IfFileExi
 File.ReadFromCSVFile.ReadCSV CSVFile: SafeCsv Encoding: File.CSVEncoding.UTF8 TrimFields: True FirstLineContainsColumnNames: True ColumnsSeparator: File.CSVColumnsSeparator.SystemDefault CSVTable=> Enquiries
 File.WriteText File: ResultsCsv TextToWrite: $'''EnquiryId,Name,Outcome,Detail''' AppendNewLine: True IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
 WebAutomation.LaunchEdge.LaunchEdge Url: $'''%CrmUrl%''' WindowState: WebAutomation.BrowserWindowState.Normal ClearCache: False ClearCookies: False WaitForPageToLoadTimeout: 120 Timeout: 120 BrowserInstance=> Browser
+# The free web host can take about a minute to wake up and shows a loading page meanwhile, so wait for the form.
+SET PageState TO $'''WAIT'''
+LOOP LoadAttempt FROM 1 TO 60 STEP 1
+    WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: $'''function ExecuteScript() {
+  return document.getElementById(`fullName`) ? `READY` : `WAIT`;
+}''' Result=> PageState
+    IF PageState = $'''READY''' THEN
+        EXIT LOOP
+    END
+    WAIT 2
+END
 LOOP FOREACH Row IN Enquiries
     # Columns: 0 EnquiryId, 1 Name, 2 Email, 3 Company, 4 Category, 5 Urgency, 6 Summary
     IF Row[4] = $'''Spam''' THEN

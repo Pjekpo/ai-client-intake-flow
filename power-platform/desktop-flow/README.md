@@ -15,7 +15,7 @@ Many organisations, NHS trusts included, run systems with no API, where data has
 | Input sanitising | Replaces characters that could break the browser scripts, because the data came from a public form |
 | Business rules | Urgency mapped to priority: High P1, Medium P2, Low P3. Spam skipped |
 | Browser automation | Launch Edge, run JavaScript on the page to fill fields and click Save |
-| Waiting for a slow system | Polls the status banner once a second for up to 10 seconds |
+| Waiting for a slow system | Waits up to two minutes for the CRM form to appear (the free web host shows a loading page while it wakes up), then polls the status banner once a second for up to 10 seconds after each save |
 | Exception handling | Validation errors and duplicates are logged as Failed and the loop carries on |
 | Audit trail | `rpa-results.csv` with an outcome for every row |
 
@@ -46,6 +46,7 @@ The action names in the text file were checked against a flow exported from Powe
 | 10 | Read from CSV file | `%SafeCsv%`, UTF-8, first line has column names, trim fields. Store into `Enquiries` |
 | 11 | Write text to file | `EnquiryId,Name,Outcome,Detail` to `%ResultsCsv%`, overwrite, new line |
 | 12 | Launch new Microsoft Edge | `%CrmUrl%` (set to `https://upward-forge-intake.onrender.com/demo/legacy-crm`), page load timeout 120 seconds, store into `Browser` |
+| 12b | Loop 1 to 60 | Run the `PageState` script, **Exit loop** when it returns `READY`, otherwise **Wait** 2 seconds |
 | 13 | For each | `Row` in `%Enquiries%` |
 | 14 | If `%Row[4]%` = `Spam` | Write `Skipped` line to the results file, then **Next loop** |
 | 15 | If / Else if / Else on `%Row[5]%` | Set `Priority` to `P1`, `P2` or `P3` |

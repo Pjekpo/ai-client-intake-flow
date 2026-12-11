@@ -16,6 +16,7 @@ ROOT = Path(__file__).parents[1]
 FLOW_DIR = ROOT / "power-platform" / "desktop-flow"
 ROBIN = (FLOW_DIR / "EnquiriesToLegacyCRM.robin.txt").read_text(encoding="utf-8")
 SCRIPTS = re.findall(r"Javascript: \$'''(.*?)''' Result=> (\w+)", ROBIN, re.S)
+SCRIPT = {name: body for body, name in SCRIPTS}
 PRIORITY = {"High": "P1", "Medium": "P2"}
 
 
@@ -24,7 +25,7 @@ def _robin_unescape(text: str) -> str:
 
 
 def test_flow_has_three_scripts_with_safe_characters() -> None:
-    assert [name for _, name in SCRIPTS] == ["FillResult", "SaveState", "SaveDetail"]
+    assert [name for _, name in SCRIPTS] == ["PageState", "FillResult", "SaveState", "SaveDetail"]
     for script, _ in SCRIPTS:
         # Quotes, backslashes and $ would need escaping inside Robin's $'''...''' strings.
         assert not re.search(r"[\"'\\$]", script), script
@@ -57,7 +58,7 @@ def _sanitise(value: str) -> str:
 
 
 def _fill_script(row: dict[str, str], priority: str) -> str:
-    script = _robin_unescape(SCRIPTS[0][0])
+    script = _robin_unescape(SCRIPT["FillResult"])
     columns = ["EnquiryId", "Name", "Email", "Company", "Category", "Urgency", "Summary"]
     for index, column in enumerate(columns):
         script = script.replace(f"%Row[{index}]%", _sanitise(row[column]))
@@ -86,6 +87,12 @@ def test_flow_scripts_against_legacy_crm(page) -> None:
     with (FLOW_DIR / "triaged-enquiries.csv").open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
 
+    # The flow waits for the form before typing (the web host shows a loading page while it wakes up).
+    assert _run(page, _robin_unescape(SCRIPT["PageState"])) == "READY"
+    page.evaluate("document.body.innerHTML = ''")  # what the host's loading page looks like to the script
+    assert _run(page, _robin_unescape(SCRIPT["PageState"])) == "WAIT"
+    page.reload()
+
     outcomes: dict[str, tuple[str, str]] = {}
     for row in rows:
         if row["Category"] == "Spam":
@@ -96,10 +103,10 @@ def test_flow_scripts_against_legacy_crm(page) -> None:
         state = "PENDING"
         for _ in range(10):
             page.wait_for_timeout(1000)
-            state = _run(page, _robin_unescape(SCRIPTS[1][0]))
+            state = _run(page, _robin_unescape(SCRIPT["SaveState"]))
             if state != "PENDING":
                 break
-        detail = _run(page, _robin_unescape(SCRIPTS[2][0]))
+        detail = _run(page, _robin_unescape(SCRIPT["SaveDetail"]))
         outcomes[row["EnquiryId"]] = ("Entered" if state == "OK" else "Failed", detail)
 
     assert outcomes["104"] == ("Skipped", "Spam")
