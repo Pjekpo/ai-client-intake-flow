@@ -31,6 +31,17 @@ def test_flow_has_three_scripts_with_safe_characters() -> None:
         assert "function ExecuteScript()" in script
 
 
+def test_robin_uses_action_names_from_a_real_export() -> None:
+    """Names confirmed against a flow exported from Power Automate for desktop (Dec 2026)."""
+    assert "File.WriteText.WriteText" not in ROBIN
+    assert ROBIN.count("File.WriteText File:") == 5
+    assert ROBIN.count("Text.Replace.ReplaceText Text: CsvText") == 3
+    assert "IsRegEx" not in ROBIN
+    for line in ROBIN.splitlines():
+        if "Text.Replace.ReplaceText" in line:
+            assert "ReplaceWith: $" + "'" * 6 not in line, "Replace with can't be empty"
+
+
 def test_robin_columns_match_sample_csv() -> None:
     with (FLOW_DIR / "triaged-enquiries.csv").open(encoding="utf-8") as handle:
         header = next(csv.reader(handle))
@@ -40,7 +51,7 @@ def test_robin_columns_match_sample_csv() -> None:
 
 def _sanitise(value: str) -> str:
     """Same replacements as the flow's three Replace text actions."""
-    return value.replace("`", "").replace("$", "").replace("\\", "/")
+    return value.replace("`", "'").replace("$", "-").replace("\\", "/")
 
 
 def _fill_script(row: dict[str, str], priority: str) -> str:

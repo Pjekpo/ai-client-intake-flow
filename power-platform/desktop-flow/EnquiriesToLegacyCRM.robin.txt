@@ -7,17 +7,17 @@ SET SafeCsv TO $'''%FlowFolder%\\triaged-enquiries.safe.csv'''
 SET ResultsCsv TO $'''%FlowFolder%\\rpa-results.csv'''
 # Remove characters that could break out of the JavaScript strings below (the data came from a public form).
 File.ReadTextFromFile.ReadText File: InputCsv Encoding: File.TextFileEncoding.UTF8 Content=> CsvText
-Text.Replace Text: CsvText TextToFind: $'''`''' IsRegEx: False IgnoreCase: False ReplaceWith: $'''''' ActivateEscapeSequences: False Result=> CsvText
-Text.Replace Text: CsvText TextToFind: $'''$''' IsRegEx: False IgnoreCase: False ReplaceWith: $'''''' ActivateEscapeSequences: False Result=> CsvText
-Text.Replace Text: CsvText TextToFind: $'''\\''' IsRegEx: False IgnoreCase: False ReplaceWith: $'''/''' ActivateEscapeSequences: False Result=> CsvText
-File.WriteText.WriteText File: SafeCsv TextToWrite: CsvText AppendNewLine: False IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
+Text.Replace.ReplaceText Text: CsvText TextToFind: $'''`''' IgnoreCase: False ReplaceWith: $'''\'''' ActivateEscapeSequences: False ComparisonType: Text.TextComparisonType.CultureSensitive Result=> CsvText
+Text.Replace.ReplaceText Text: CsvText TextToFind: $'''$''' IgnoreCase: False ReplaceWith: $'''-''' ActivateEscapeSequences: False ComparisonType: Text.TextComparisonType.CultureSensitive Result=> CsvText
+Text.Replace.ReplaceText Text: CsvText TextToFind: $'''\\''' IgnoreCase: False ReplaceWith: $'''/''' ActivateEscapeSequences: False ComparisonType: Text.TextComparisonType.CultureSensitive Result=> CsvText
+File.WriteText File: SafeCsv TextToWrite: CsvText AppendNewLine: False IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
 File.ReadFromCSVFile.ReadCSV CSVFile: SafeCsv Encoding: File.CSVEncoding.UTF8 TrimFields: True FirstLineContainsColumnNames: True ColumnsSeparator: File.CSVColumnsSeparator.SystemDefault CSVTable=> Enquiries
-File.WriteText.WriteText File: ResultsCsv TextToWrite: $'''EnquiryId,Name,Outcome,Detail''' AppendNewLine: True IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
+File.WriteText File: ResultsCsv TextToWrite: $'''EnquiryId,Name,Outcome,Detail''' AppendNewLine: True IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
 WebAutomation.LaunchEdge.LaunchEdge Url: $'''file:///%FlowFolder%\\legacy-crm\\index.html''' WindowState: WebAutomation.BrowserWindowState.Normal ClearCache: False ClearCookies: False WaitForPageToLoadTimeout: 60 Timeout: 60 BrowserInstance=> Browser
 LOOP FOREACH Row IN Enquiries
     # Columns: 0 EnquiryId, 1 Name, 2 Email, 3 Company, 4 Category, 5 Urgency, 6 Summary
     IF Row[4] = $'''Spam''' THEN
-        File.WriteText.WriteText File: ResultsCsv TextToWrite: $'''%Row[0]%,\"%Row[1]%\",Skipped,Spam''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
+        File.WriteText File: ResultsCsv TextToWrite: $'''%Row[0]%,\"%Row[1]%\",Skipped,Spam''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
         NEXT LOOP
     END
     IF Row[5] = $'''High''' THEN
@@ -48,7 +48,7 @@ LOOP FOREACH Row IN Enquiries
   }
 }''' Result=> FillResult
     IF FillResult <> $'''SUBMITTED''' THEN
-        File.WriteText.WriteText File: ResultsCsv TextToWrite: $'''%Row[0]%,\"%Row[1]%\",Failed,\"%FillResult%\"''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
+        File.WriteText File: ResultsCsv TextToWrite: $'''%Row[0]%,\"%Row[1]%\",Failed,\"%FillResult%\"''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
         NEXT LOOP
     END
     # The legacy system takes a moment to save, so poll the status banner for up to 10 seconds.
@@ -73,7 +73,7 @@ LOOP FOREACH Row IN Enquiries
     ELSE
         SET Outcome TO $'''Failed'''
     END
-    File.WriteText.WriteText File: ResultsCsv TextToWrite: $'''%Row[0]%,\"%Row[1]%\",%Outcome%,\"%SaveDetail%\"''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
+    File.WriteText File: ResultsCsv TextToWrite: $'''%Row[0]%,\"%Row[1]%\",%Outcome%,\"%SaveDetail%\"''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
 END
 WebAutomation.CloseWebBrowser BrowserInstance: Browser
 Display.ShowMessageDialog.ShowMessage Title: $'''Upward Forge RPA''' Message: $'''Processed %Enquiries.RowsCount% enquiries. Results are in %ResultsCsv%''' Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed

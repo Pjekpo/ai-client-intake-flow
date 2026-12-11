@@ -12,7 +12,7 @@ Many organisations, NHS trusts included, run systems with no API, where data has
 | RPA skill | Where |
 |---|---|
 | Reading structured input | Read from CSV file into a data table |
-| Input sanitising | Strips characters that could break the browser scripts, because the data came from a public form |
+| Input sanitising | Replaces characters that could break the browser scripts, because the data came from a public form |
 | Business rules | Urgency mapped to priority: High P1, Medium P2, Low P3. Spam skipped |
 | Browser automation | Launch Edge, run JavaScript on the page to fill fields and click Save |
 | Waiting for a slow system | Polls the status banner once a second for up to 10 seconds |
@@ -34,14 +34,14 @@ Power Automate for desktop is free on Windows for attended flows that you start 
 
 ## If the paste is rejected
 
-The text format was written by hand, not exported from the designer, so a parameter name can be off for your version of Power Automate. The designer names the line it can't read. Add that action from the **Actions** pane with the same settings (they are listed below), then paste the remaining lines.
+The action names in the text file were checked against a flow exported from Power Automate for desktop in December 2026. Microsoft sometimes renames actions between versions, so if a line shows as **Unknown action** or appears in the Errors list, delete it, add that action from the **Actions** pane with the settings below, and keep the rest. "Replace with" can't be left empty in Replace text.
 
 | # | Action | Settings |
 |---|---|---|
 | 1 | Set variable `FlowFolder` | `C:\UpwardForge\ai-client-intake-flow\power-platform\desktop-flow` |
 | 2 to 4 | Set variable `InputCsv`, `SafeCsv`, `ResultsCsv` | `%FlowFolder%\triaged-enquiries.csv`, `%FlowFolder%\triaged-enquiries.safe.csv`, `%FlowFolder%\rpa-results.csv` |
 | 5 | Read text from file | File `%InputCsv%`, UTF-8, store into `CsvText` |
-| 6 to 8 | Replace text (three times) | In `%CsvText%` replace the backtick with nothing, `$` with nothing, and `\` with `/`. Store into `CsvText` |
+| 6 to 8 | Replace text (three times) | In `%CsvText%` replace the backtick with `'`, `$` with `-`, and `\` with `/`. Store each result into `CsvText` (rename the produced variable) |
 | 9 | Write text to file | `%CsvText%` to `%SafeCsv%`, overwrite |
 | 10 | Read from CSV file | `%SafeCsv%`, UTF-8, first line has column names, trim fields. Store into `Enquiries` |
 | 11 | Write text to file | `EnquiryId,Name,Outcome,Detail` to `%ResultsCsv%`, overwrite, new line |
