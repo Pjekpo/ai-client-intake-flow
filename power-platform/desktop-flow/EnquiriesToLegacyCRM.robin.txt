@@ -1,10 +1,11 @@
 # Upward Forge RPA: type triaged enquiries into a legacy CRM that has no API, then log every outcome.
 # Paste into an EMPTY Power Automate for desktop flow that was created with Power Fx turned OFF.
-# Change FlowFolder if you cloned the repo somewhere else. The path must not contain spaces, because Edge splits the page address at a space.
+# Change FlowFolder if you cloned the repo somewhere else. CrmUrl is the demo legacy CRM, hosted by the intake API.
 SET FlowFolder TO $'''C:\\UpwardForge\\ai-client-intake-flow\\power-platform\\desktop-flow'''
 SET InputCsv TO $'''%FlowFolder%\\triaged-enquiries.csv'''
 SET SafeCsv TO $'''%FlowFolder%\\triaged-enquiries.safe.csv'''
 SET ResultsCsv TO $'''%FlowFolder%\\rpa-results.csv'''
+SET CrmUrl TO $'''https://upward-forge-intake.onrender.com/demo/legacy-crm'''
 # Remove characters that could break out of the JavaScript strings below (the data came from a public form).
 File.ReadTextFromFile.ReadText File: InputCsv Encoding: File.TextFileEncoding.UTF8 Content=> CsvText
 Text.Replace.ReplaceText Text: CsvText TextToFind: $'''`''' IgnoreCase: False ReplaceWith: $'''\'''' ActivateEscapeSequences: False ComparisonType: Text.TextComparisonType.CultureSensitive Result=> CsvText
@@ -13,7 +14,7 @@ Text.Replace.ReplaceText Text: CsvText TextToFind: $'''\\''' IgnoreCase: False R
 File.WriteText File: SafeCsv TextToWrite: CsvText AppendNewLine: False IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
 File.ReadFromCSVFile.ReadCSV CSVFile: SafeCsv Encoding: File.CSVEncoding.UTF8 TrimFields: True FirstLineContainsColumnNames: True ColumnsSeparator: File.CSVColumnsSeparator.SystemDefault CSVTable=> Enquiries
 File.WriteText File: ResultsCsv TextToWrite: $'''EnquiryId,Name,Outcome,Detail''' AppendNewLine: True IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
-WebAutomation.LaunchEdge.LaunchEdge Url: $'''file:///%FlowFolder%\\legacy-crm\\index.html''' WindowState: WebAutomation.BrowserWindowState.Normal ClearCache: False ClearCookies: False WaitForPageToLoadTimeout: 60 Timeout: 60 BrowserInstance=> Browser
+WebAutomation.LaunchEdge.LaunchEdge Url: $'''%CrmUrl%''' WindowState: WebAutomation.BrowserWindowState.Normal ClearCache: False ClearCookies: False WaitForPageToLoadTimeout: 120 Timeout: 120 BrowserInstance=> Browser
 LOOP FOREACH Row IN Enquiries
     # Columns: 0 EnquiryId, 1 Name, 2 Email, 3 Company, 4 Category, 5 Urgency, 6 Summary
     IF Row[4] = $'''Spam''' THEN
@@ -31,7 +32,7 @@ LOOP FOREACH Row IN Enquiries
   try {
     const set = (id, value) => {
       const el = document.getElementById(id);
-      if (!el) { throw new Error(`Field not found: ` + id); }
+      if (!el) { throw new Error(`Field not found: ` + id + ` on page ` + location.href); }
       el.value = value;
       el.dispatchEvent(new Event(`change`, { bubbles: true }));
     };

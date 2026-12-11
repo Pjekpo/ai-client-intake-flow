@@ -9,10 +9,11 @@ import threading
 import time
 from collections import defaultdict, deque
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from . import __version__
 from .config import Settings, get_settings
@@ -25,7 +26,13 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
 }
-OPEN_PATHS = {"/health"}
+OPEN_PATHS = {"/health", "/demo/legacy-crm"}
+# The demo "legacy CRM" page the desktop RPA flow types into. In the Docker image it is copied to /app/demo;
+# when running from the repo it is read from power-platform/.
+DEMO_CRM_CANDIDATES = (
+    Path("/app/demo/legacy-crm.html"),
+    Path(__file__).resolve().parents[1] / "power-platform" / "desktop-flow" / "legacy-crm" / "index.html",
+)
 DOC_PATHS = {"/docs", "/openapi.json", "/docs/oauth2-redirect"}
 
 
@@ -100,6 +107,13 @@ def create_app(settings: Settings | None = None, client_factory: Callable[[Setti
         for name, value in SECURITY_HEADERS.items():
             response.headers.setdefault(name, value)
         return response
+
+    @app.get("/demo/legacy-crm", include_in_schema=False)
+    def legacy_crm() -> HTMLResponse:
+        page = next((path for path in DEMO_CRM_CANDIDATES if path.is_file()), None)
+        if page is None:
+            return HTMLResponse("Demo page not found.", status_code=404)
+        return HTMLResponse(page.read_text(encoding="utf-8"))
 
     @app.get("/health", include_in_schema=False)
     def health() -> dict[str, Any]:

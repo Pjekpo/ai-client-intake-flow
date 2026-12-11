@@ -39,7 +39,7 @@ Solid boxes are built and tested. Dashed boxes are designed, with build guides i
 | Folder | What it is |
 |---|---|
 | `intake/` | Triage API: FastAPI, Pydantic, OpenAI Structured Outputs, rule-based fallback, guardrails |
-| `tests/` | 55 pytest tests: API, guardrails, connector contract, Power Apps YAML, desktop flow scripts |
+| `tests/` | 56 pytest tests: API, guardrails, connector contract, Power Apps YAML, desktop flow scripts |
 | `power-platform/connector/` | Custom connector (OpenAPI 2.0), generated from the API models |
 | `power-platform/sharepoint/` | List schema for **Client Enquiries** |
 | `power-platform/power-apps/` | Canvas form as pasteable Power Apps YAML, validated against Microsoft's schema |

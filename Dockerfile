@@ -9,6 +9,7 @@ RUN useradd --create-home --uid 10001 appuser
 
 COPY pyproject.toml README.md ./
 COPY intake ./intake
+COPY power-platform/desktop-flow/legacy-crm/index.html ./demo/legacy-crm.html
 RUN pip install .
 
 USER appuser

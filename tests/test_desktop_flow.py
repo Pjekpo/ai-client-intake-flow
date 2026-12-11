@@ -37,6 +37,8 @@ def test_robin_uses_action_names_from_a_real_export() -> None:
     assert ROBIN.count("File.WriteText File:") == 5
     assert ROBIN.count("Text.Replace.ReplaceText Text: CsvText") == 3
     assert "IsRegEx" not in ROBIN
+    assert "SET CrmUrl TO $'''https://upward-forge-intake.onrender.com/demo/legacy-crm'''" in ROBIN
+    assert "file:///" not in ROBIN, "Edge can't be driven on local file pages without extra settings"
     for line in ROBIN.splitlines():
         if "Text.Replace.ReplaceText" in line:
             assert "ReplaceWith: $" + "'" * 6 not in line, "Replace with can't be empty"

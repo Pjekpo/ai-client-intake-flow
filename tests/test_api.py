@@ -99,3 +99,10 @@ def test_openai_engine_used_when_client_present(enquiry_payload: dict) -> None:
 
 def test_docs_hidden_by_default(client: TestClient) -> None:
     assert client.get("/docs", headers={"X-API-Key": API_KEY}).status_code == 404
+
+
+def test_demo_legacy_crm_is_served_without_a_key(client: TestClient) -> None:
+    response = client.get("/demo/legacy-crm")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'id="fullName"' in response.text and 'id="saveBtn"' in response.text

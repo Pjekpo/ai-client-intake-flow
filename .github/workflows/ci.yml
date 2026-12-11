@@ -44,6 +44,7 @@ jobs:
         run: |
           docker run -d --name intake -p 8000:8000 -e INTAKE_API_KEY=ci-key upward-forge-intake
           for i in $(seq 1 20); do curl -fsS localhost:8000/health && break; sleep 1; done
+          curl -fsS localhost:8000/demo/legacy-crm | grep -q 'id="fullName"' && echo "demo CRM ok"
           curl -fsS -X POST localhost:8000/v1/triage \
             -H "X-API-Key: ci-key" -H "Content-Type: application/json" \
             -d '{"name":"CI Test","email":"ci@example.com","message":"Can you automate our invoice admin?"}' \
