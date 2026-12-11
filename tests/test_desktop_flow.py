@@ -108,9 +108,13 @@ def test_flow_scripts_against_legacy_crm(page) -> None:
         assert outcomes[entered][0] == "Entered", outcomes[entered]
         assert re.fullmatch(r"LC-\d{6}", outcomes[entered][1])
 
-    saved = page.evaluate("JSON.parse(localStorage.getItem('legacyCrm.leads'))")
+    saved = page.evaluate("window.__leads")
     assert [lead["priority"] for lead in saved] == ["P2", "P1", "P3", "P1"]
     assert saved[1]["notes"].startswith("Needs a website chatbot")
+
+    # Nothing persists: a reload starts from an empty list, so every flow run is repeatable.
+    page.reload()
+    assert page.evaluate("window.__leads.length") == 0
 
 
 def test_script_injection_is_neutralised(page) -> None:

@@ -2,7 +2,7 @@
 
 Many organisations, NHS trusts included, run systems with no API, where data has to be typed in through the screen. This Power Automate for desktop flow does that job: it reads the triaged enquiries, types each one into a legacy CRM form, waits for the slow system to confirm, and logs every outcome.
 
-- `legacy-crm/index.html`: the "legacy CRM". A plain page with a lead form, validation, a deliberate save delay and a duplicate-email check. Data stays in the browser. The intake API serves it at `https://upward-forge-intake.onrender.com/demo/legacy-crm`, which is the address the flow opens.
+- `legacy-crm/index.html`: the "legacy CRM". A plain page with a lead form, validation, a deliberate save delay and a duplicate-email check. Nothing is stored, so the list starts empty each time the page loads. The intake API serves it at `https://upward-forge-intake.onrender.com/demo/legacy-crm`, which is the address the flow opens.
 - `triaged-enquiries.csv`: sample input in the same shape as a **Client Enquiries** export. Row 104 is spam (skipped) and row 105 is a duplicate (rejected), so the run shows both the happy path and the exception paths.
 - `EnquiriesToLegacyCRM.robin.txt`: the flow, as text you paste into the designer.
 - Output: `rpa-results.csv` with one line per enquiry: `Entered` with the CRM reference, `Failed` with the reason, or `Skipped`.
@@ -30,7 +30,7 @@ Power Automate for desktop is free on Windows for attended flows that you start 
 5. In Power Automate, select **New flow**, name it `Enquiries to legacy CRM`, and make sure **Power Fx** is turned off for this flow.
 6. Open `EnquiriesToLegacyCRM.robin.txt`, copy everything, click inside the empty flow designer and press **Ctrl+V**. The actions appear.
 7. Run it. Edge opens the legacy CRM, the leads appear in the **Saved leads** table, and a message box shows when it finishes. Open `rpa-results.csv` to see the log.
-8. To run it again from scratch, select **Delete all demo leads** at the bottom of the CRM page first. Otherwise every row is rejected as a duplicate, which is also a good test of the exception path.
+8. Run it as often as you like. The CRM page starts empty every time the flow opens it.
 
 ## If the paste is rejected
 

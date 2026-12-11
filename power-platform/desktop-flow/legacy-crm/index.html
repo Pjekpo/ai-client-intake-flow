@@ -33,7 +33,7 @@
 <div class="titlebar">Legacy CRM v4.2 - Lead Register <span>Logged in as: rpa.bot</span></div>
 <div class="wrap">
   <h1>New lead</h1>
-  <p class="note">Demo system for the Upward Forge RPA flow. It has no API, so leads must be typed in through this screen. Data is kept in this browser only.</p>
+  <p class="note">Demo system for the Upward Forge RPA flow. It has no API, so leads must be typed in through this screen. Nothing is stored: the list starts empty each time the page loads.</p>
 
   <fieldset>
     <legend>Lead details</legend>
@@ -72,24 +72,20 @@
       <thead><tr><th>Reference</th><th>Name</th><th>Email</th><th>Category</th><th>Priority</th><th>Saved</th></tr></thead>
       <tbody></tbody>
     </table>
-    <div class="footer"><button type="button" id="resetData">Delete all demo leads</button></div>
+    <div class="footer"><button type="button" id="resetData">Clear the list</button></div>
   </fieldset>
 </div>
 
 <script>
 (function () {
-  const STORE = "legacyCrm.leads";
+  // Kept in memory only, so every run of the flow starts from an empty list.
+  window.__leads = [];
   const SAVE_DELAY_MS = 800; // the old system is slow, so the bot has to wait for confirmation
   const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
   const $ = (id) => document.getElementById(id);
 
-  function load() {
-    try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
-  }
-  function save(leads) {
-    try { localStorage.setItem(STORE, JSON.stringify(leads)); } catch (e) { /* storage blocked: keep in memory */ }
-    window.__leads = leads;
-  }
+  function load() { return window.__leads.slice(); }
+  function save(leads) { window.__leads = leads; }
   function setStatus(state, detail) {
     const s = $("status");
     s.dataset.state = state;
