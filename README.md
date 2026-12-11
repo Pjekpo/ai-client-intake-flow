@@ -1,8 +1,16 @@
 # AI Client Intake Flow
 
-An AI client intake system for **Upward Forge**. The AI triage API is live, the RPA flow is written and tested, and the Microsoft Power Platform front end is designed and documented, ready to build.
+An AI client intake system for **Upward Forge**. The AI triage API is live, the RPA flow runs end to end, and the Microsoft Power Platform front end is designed and documented, ready to build.
 
 The design: enquiries come in through a **Power Apps** form or a **Copilot Studio** agent and land in a **SharePoint** list. A **Power Automate** cloud flow sends each one through a **custom connector** to a **FastAPI + OpenAI** service, which classifies it, scores the lead, summarises it and drafts a reply. The flow writes the results back to the list and emails the draft to me with buttons, and nothing reaches the client until I approve it. A **Power Automate for desktop** flow (RPA) then types the triaged leads into a legacy CRM that has no API.
+
+## Demo
+
+The desktop flow (RPA) running in Power Automate for desktop. It opens the legacy CRM, waits for the page, types in each triaged lead, skips the spam enquiry and logs the duplicate the CRM rejects.
+
+![Power Automate for desktop typing triaged enquiries into the legacy CRM](docs/media/rpa-demo.gif)
+
+[Watch it as an MP4](docs/media/rpa-demo.mp4) (33 seconds)
 
 ## Status
 
@@ -118,7 +126,7 @@ When it all works, export the **Upward Forge Intake** solution and commit the zi
 pytest
 ```
 
-The tests cover the API (auth, validation, rate limiting, body size, OpenAI and fallback paths), the guardrails, the connector contract (the committed OpenAPI file must match the models and validate as OpenAPI 2.0), the Power Apps YAML (validated against Microsoft's published schema, every referenced control and list column must exist), and the desktop flow (its three browser scripts run against the legacy CRM page in headless Chromium, including a script-injection attempt). CI also builds the Docker image and smoke-tests it.
+The tests cover the API (auth, validation, rate limiting, body size, OpenAI and fallback paths), the guardrails, the connector contract (the committed OpenAPI file must match the models and validate as OpenAPI 2.0), the Power Apps YAML (validated against Microsoft's published schema, every referenced control and list column must exist), and the desktop flow (its four browser scripts run against the legacy CRM page in headless Chromium, including a script-injection attempt). CI also builds the Docker image and smoke-tests it.
 
 ## PL-900 coverage
 
