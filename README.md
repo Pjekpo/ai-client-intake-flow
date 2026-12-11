@@ -9,7 +9,7 @@ The design: enquiries come in through a **Power Apps** form or a **Copilot Studi
 | Part | Status |
 |---|---|
 | Triage API (FastAPI + OpenAI) | **Live** on Render, deployed only after the GitHub Actions checks pass |
-| Desktop flow (RPA) and demo legacy CRM | **Written and tested.** Its browser scripts run against the CRM page in CI. Runs with the free Power Automate for desktop on Windows |
+| Desktop flow (RPA) and demo legacy CRM | **Working.** Run end to end in Power Automate for desktop on Windows: 4 leads entered, spam skipped, duplicate rejected and logged. The CRM page is served by the API, and the flow's browser scripts also run against it in CI |
 | Custom connector | **Generated and validated** as OpenAPI 2.0 from the API models. Not yet imported into Power Platform |
 | Power Apps form | **Designed.** Pasteable YAML, validated against Microsoft's published schema. Not yet built in a tenant |
 | SharePoint list, cloud flow, Copilot Studio agent | **Designed**, with step-by-step build guides. Not yet built in a tenant |
