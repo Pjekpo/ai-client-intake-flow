@@ -1,6 +1,6 @@
 # Upward Forge RPA: type triaged enquiries into a legacy CRM that has no API, then log every outcome.
 # Paste into an EMPTY Power Automate for desktop flow that was created with Power Fx turned OFF.
-# Change FlowFolder if you cloned the repo somewhere else.
+# Change FlowFolder if you cloned the repo somewhere else. The path must not contain spaces, because Edge splits the page address at a space.
 SET FlowFolder TO $'''C:\\UpwardForge\\ai-client-intake-flow\\power-platform\\desktop-flow'''
 SET InputCsv TO $'''%FlowFolder%\\triaged-enquiries.csv'''
 SET SafeCsv TO $'''%FlowFolder%\\triaged-enquiries.safe.csv'''

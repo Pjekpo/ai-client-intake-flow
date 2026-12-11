@@ -23,7 +23,7 @@ Many organisations, NHS trusts included, run systems with no API, where data has
 
 Power Automate for desktop is free on Windows for attended flows that you start yourself.
 
-1. Clone the repo to `C:\UpwardForge\ai-client-intake-flow`. If you use another folder, change the `FlowFolder` line at the top of the flow after pasting.
+1. Clone the repo to `C:\UpwardForge\ai-client-intake-flow`. If you use another folder, change the `FlowFolder` line at the top of the flow after pasting. The path must not contain spaces: Edge splits the page address at a space and opens the wrong page, and every row then fails with `Field not found`.
 2. Install or open **Power Automate** (it is built into Windows 11; otherwise get it from the Microsoft Store) and sign in.
 3. Install the **Microsoft Power Automate** browser extension for Edge when Power Automate prompts you, or from **Tools > Browser extensions > Microsoft Edge**.
 4. In Edge, open `edge://extensions`, select **Details** under Microsoft Power Automate, and turn on **Allow access to file URLs**. Without this the flow can't control a page opened from a file.
